@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>회생담보권 신고서 작성 안내</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;margin:0;background:#f3f3f3;color:#222}
 .wrap{max-width:calc(210mm + 32px);margin:0 auto;padding:16px}
@@ -17,7 +18,7 @@ button.sub{background:#777}.note{font-size:12px;color:#555;line-height:1.6}.warn
 #lock{max-width:340px;margin:20vh auto;text-align:center}
 /* 출력 문서 */
 #doc{background:#fff}
-.page{width:186mm;height:272mm;padding:8mm 6mm;box-sizing:border-box;font-size:13px;line-height:1.7;background:#fff;color:#000;font-family:'Batang','Malgun Gothic',serif;page-break-after:always;overflow:hidden}
+.page{width:186mm;height:272mm;padding:8mm 6mm;box-sizing:border-box;font-size:13px;line-height:1.7;background:#fff;color:#000;font-family:'Nanum Myeongjo','Batang','Malgun Gothic',serif;page-break-after:always;overflow:hidden}
 .page:last-child{page-break-after:auto}
 .cb{display:inline-block;width:11px;height:11px;border:1.5px solid #000;box-sizing:border-box;vertical-align:baseline;margin-right:4px;position:relative;top:1px;line-height:8px;font-size:11px;text-align:center;font-weight:bold}
 .p1 .ln{margin:2px 0;display:flex}
@@ -229,19 +230,23 @@ function fillSample(){
   for(const k in d)$(k).value=d[k];$('same').checked=false;render();
 }
 function clearAll(){ids.forEach(i=>{const e=$(i);e.value=e.tagName==='SELECT'?e.options[0].value:''});$('same').checked=true;render()}
-function makePDF(){
+async function makePDF(){
   if(!v('name')||!v('zip')||!v('addr')||!v('tel')||!v('deposit')||!P()){alert('필수 항목(*)을 입력하세요.');return}
   for(const [i,l] of [['date','신고일'],['c_date','계약일'],['c_start','계약 시작일'],['c_end','계약 종료일']]){if(!okd(v(i))){alert(l+'을(를) 숫자 8자리(예: 20270110)로 입력하세요.');return}}
   for(const [i,l] of [['mv_date','전입신고일'],['fx_date','확정일자'],['jr_date','전세권 설정등기일']]){if(v(i)&&!okd(v(i))){alert(l+'은(는) 숫자 8자리로 입력하세요.');return}}
   render();
-  const y=window.scrollY;window.scrollTo(0,0);$('doc').style.zoom='';
-  const pages=[...document.querySelectorAll('#doc .page')];
-  pages.forEach(p=>{p.style.border='0';p.style.margin='0'});$('doc').classList.add('pdf');
-  html2pdf().set({margin:[10,12,10,12],filename:'회생담보권_신고서_2026회합1065.pdf',image:{type:'jpeg',quality:0.98},
-   html2canvas:{scale:(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?1.5:2),scrollX:0,scrollY:0,windowWidth:794},
-   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css']}}).from($('doc')).save().then(()=>{
-    pages.forEach(p=>{p.style.border='';p.style.margin=''});$('doc').classList.remove('pdf');window.scrollTo(0,y);fit();
-  });
+  try{await Promise.race([document.fonts.load('13px "Nanum Myeongjo"'),new Promise(r=>setTimeout(r,4000))]);await document.fonts.ready}catch(e){}
+  const box=document.createElement('div');
+  box.style.cssText='position:absolute;left:-10000px;top:0;width:186mm;background:#fff;zoom:1';
+  [...document.querySelectorAll('#doc .page')].forEach(p=>{const c=p.cloneNode(true);c.removeAttribute('id');c.style.border='0';c.style.margin='0';box.appendChild(c)});
+  box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  document.body.appendChild(box);
+  const w=Math.round(box.getBoundingClientRect().width);
+  try{
+    await html2pdf().set({margin:[10,12,10,12],filename:'회생담보권_신고서_2026회합1065.pdf',image:{type:'jpeg',quality:0.98},
+      html2canvas:{scale:2,scrollX:0,scrollY:0,x:0,y:0,width:w,windowWidth:w,useCORS:true},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css']}}).from(box).save();
+  }finally{box.remove()}
 }
 if(sessionStorage.ok)show();
 </script>
