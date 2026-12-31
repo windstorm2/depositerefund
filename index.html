@@ -42,7 +42,7 @@ table.f td.top{vertical-align:top}
 #doc.pdf{width:186mm;padding:0;box-shadow:none}
 @media screen{.page{border:1px dashed #ddd;margin:0 auto 10mm}.page:last-child{margin-bottom:0}}
 @page{size:A4;margin:0}
-@media print{#doc{width:210mm;padding:0;box-shadow:none;zoom:1!important}.page{border:0;margin:0;width:210mm;height:296mm;padding:18mm}}
+@media print{#doc{width:210mm;padding:0;box-shadow:none;zoom:1!important}.page{border:0;margin:0;width:210mm;height:296mm;padding:20mm 15mm 40mm 15mm}}
 @media(max-width:700px){.g2,.g3{grid-template-columns:1fr!important}.wrap{padding:8px}}
 </style>
 </head>
@@ -166,7 +166,7 @@ table.f td.top{vertical-align:top}
     <tr><td class="l">회생담보권<br>인정액</td><td colspan="4" id="p_rec"></td></tr>
     <tr><td class="l">의결권 액</td><td colspan="4" id="p_vote"></td></tr>
     <tr><td class="l" colspan="2">목록 번호</td><td class="c">담보권</td><td class="l">신고 번호</td><td class="c">담보권 (&emsp;&emsp;) - 2</td></tr>
-    <tr><td class="l" style="height:100px">회생담보권의<br>내용·원인</td><td colspan="4" class="top">(원인)
+    <tr><td class="l" style="height:41px">회생담보권의<br>내용·원인</td><td colspan="4" class="top">(원인)
 (내용)</td></tr>
     <tr><td class="l" rowspan="2">회생담보권의<br>목적·가액</td><td class="l">목적</td><td colspan="3"></td></tr>
     <tr><td class="l">가액</td><td colspan="3"></td></tr>
@@ -243,9 +243,19 @@ function validate(){
   return true}
 function stamp(){const n=new Date(),z=x=>String(x).padStart(2,'0');return ''+n.getFullYear()+z(n.getMonth()+1)+z(n.getDate())+'_'+z(n.getHours())+z(n.getMinutes())+z(n.getSeconds())}
 const isMobile=()=>/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+function fitOK(){
+  const wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:hidden';
+  const box=document.createElement('div');box.style.cssText='width:180mm';
+  [...document.querySelectorAll('#doc .page')].forEach(p=>{const c=p.cloneNode(true);c.removeAttribute('id');c.style.cssText='width:180mm;height:auto;padding:0;border:0;margin:0;overflow:visible';box.appendChild(c)});
+  wrap.appendChild(box);document.body.appendChild(wrap);
+  const lim=236*96/25.4;const bad=[...box.children].some(c=>c.scrollHeight>lim);
+  wrap.remove();
+  return bad?confirm('입력 내용이 길어 하단 여백 40mm를 침범할 수 있습니다. (주소·비고 등을 줄이면 해결) 계속하시겠습니까?'):true}
 function savePDF(){
   if(!validate())return;
   render();
+  if(!fitOK())return;
   if(isMobile()){makePDF();return}
   const t=document.title;document.title='회생담보권_신고서_2026회합1065_'+stamp();
   const back=()=>{document.title=t;window.removeEventListener('afterprint',back)};
@@ -259,13 +269,13 @@ async function makePDF(){
   const wrap=document.createElement('div');
   wrap.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:hidden';
   const box=document.createElement('div');
-  box.style.cssText='width:186mm;background:#fff';
-  [...document.querySelectorAll('#doc .page')].forEach(p=>{const c=p.cloneNode(true);c.removeAttribute('id');c.style.border='0';c.style.margin='0';box.appendChild(c)});
+  box.style.cssText='width:180mm;background:#fff';
+  [...document.querySelectorAll('#doc .page')].forEach(p=>{const c=p.cloneNode(true);c.removeAttribute('id');c.style.border='0';c.style.margin='0';c.style.width='180mm';c.style.height='235mm';c.style.padding='0';box.appendChild(c)});
   box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
   wrap.appendChild(box);document.body.appendChild(wrap);
   const w=Math.round(box.getBoundingClientRect().width);
   try{
-    await html2pdf().set({margin:[10,12,10,12],filename:'회생담보권_신고서_2026회합1065_'+ts+'.pdf',image:{type:'jpeg',quality:0.98},
+    await html2pdf().set({margin:[20,15,40,15],filename:'회생담보권_신고서_2026회합1065_'+ts+'.pdf',image:{type:'jpeg',quality:0.98},
       html2canvas:{scale:2,scrollX:0,scrollY:0,x:0,y:0,width:w,windowWidth:w,useCORS:true},
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css']}}).from(box).save();
   }finally{wrap.remove()}
