@@ -167,7 +167,7 @@ table.f td.top{vertical-align:top}
 </div>
 
 <script>
-const HASH="2161a35e4ce147dd7bbaaecd38c6d5b7b655de21116a9777b8f5ae4098e3ba39"; // 비밀번호: first2026!
+const HASH="16180fe8cbb5ba7c7329b39474e8937b68e7fbfc1fd6c56cb6f6d0140fe96cc2"; // 비밀번호: welcome2027!
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function unlock(){
   if(await sha(document.getElementById('pw').value)===HASH){
