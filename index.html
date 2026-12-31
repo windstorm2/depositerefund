@@ -34,6 +34,9 @@ table.f td.l{text-align:center}
 table.f td.top{vertical-align:top}
 .r{text-align:right}.c{text-align:center}
 @media print{body{background:#fff}.noprint{display:none!important}.wrap{padding:0;max-width:none}}
+#doc{width:186mm;margin:0 auto}
+@media screen{.page{border:1px solid #ccc;margin:0 auto 12px}}
+@media print{.page{border:0;margin:0}}
 </style>
 </head>
 <body>
@@ -220,8 +223,14 @@ function makePDF(){
   for(const [i,l] of [['date','신고일'],['c_date','계약일'],['c_start','계약 시작일'],['c_end','계약 종료일']]){if(!okd(v(i))){alert(l+'을(를) 숫자 8자리(예: 20270110)로 입력하세요.');return}}
   for(const [i,l] of [['mv_date','전입신고일'],['fx_date','확정일자'],['jr_date','전세권 설정등기일']]){if(v(i)&&!okd(v(i))){alert(l+'은(는) 숫자 8자리로 입력하세요.');return}}
   render();
+  const y=window.scrollY;window.scrollTo(0,0);
+  const pages=[...document.querySelectorAll('#doc .page')];
+  pages.forEach(p=>{p.style.border='0';p.style.margin='0'});
   html2pdf().set({margin:[10,12,10,12],filename:'회생담보권_신고서_2026회합1065.pdf',image:{type:'jpeg',quality:0.98},
-   html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css']}}).from($('doc')).save();
+   html2canvas:{scale:2,scrollX:0,scrollY:0,windowWidth:document.documentElement.clientWidth},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css']}}).from($('doc')).save().then(()=>{
+    pages.forEach(p=>{p.style.border='';p.style.margin=''});window.scrollTo(0,y);
+  });
 }
 </script>
 </body>
