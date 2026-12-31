@@ -7,7 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;margin:0;background:#f3f3f3;color:#222}
-.wrap{max-width:900px;margin:0 auto;padding:16px}
+.wrap{max-width:calc(210mm + 32px);margin:0 auto;padding:16px}
 .card{background:#fff;border:1px solid #ccc;border-radius:6px;padding:14px;margin-bottom:12px}
 h2{font-size:16px;margin:0 0 8px} label{display:block;font-size:13px;margin:6px 0 2px}
 input,textarea,select{width:100%;box-sizing:border-box;padding:6px;font:inherit;border:1px solid #aaa;border-radius:4px}
@@ -34,9 +34,10 @@ table.f td.l{text-align:center}
 table.f td.top{vertical-align:top}
 .r{text-align:right}.c{text-align:center}
 @media print{body{background:#fff}.noprint{display:none!important}.wrap{padding:0;max-width:none}}
-#doc{width:186mm;margin:0 auto}
-@media screen{.page{border:1px solid #ccc;margin:0 auto 12px}}
-@media print{.page{border:0;margin:0}}
+#doc{width:210mm;margin:0 auto;padding:10mm 12mm;box-sizing:border-box;background:#fff;box-shadow:0 0 0 1px #ccc}
+#doc.pdf{width:186mm;padding:0;box-shadow:none}
+@media screen{.page{border:1px dashed #ddd;margin:0 auto 10mm}.page:last-child{margin-bottom:0}}
+@media print{#doc{width:186mm;padding:0;box-shadow:none}.page{border:0;margin:0}}
 </style>
 </head>
 <body>
@@ -129,7 +130,7 @@ table.f td.top{vertical-align:top}
   <div class="in">연락 가능한 전화번호: <span id="o_tel"></span></div>
   <div class="in">이메일 주소: <span id="o_email"></span></div>
   <div style="margin-top:60px;display:flex"><span style="width:11.5mm">별첨:</span><div id="o_b" style="flex:1"></div></div>
-  <div class="r" style="margin-top:44px;font-size:15px"><b>부산회생법원</b> 귀중</div>
+  <div class="r" style="margin-top:44px;font-size:15px"><b>부산회생법원 귀중</b></div>
   <table class="f" style="width:62%;margin:34px 0 0 auto"><tr><td class="l" style="width:36%;height:44px">접수번호</td><td></td></tr></table>
 </div>
 
@@ -225,11 +226,11 @@ function makePDF(){
   render();
   const y=window.scrollY;window.scrollTo(0,0);
   const pages=[...document.querySelectorAll('#doc .page')];
-  pages.forEach(p=>{p.style.border='0';p.style.margin='0'});
+  pages.forEach(p=>{p.style.border='0';p.style.margin='0'});$('doc').classList.add('pdf');
   html2pdf().set({margin:[10,12,10,12],filename:'회생담보권_신고서_2026회합1065.pdf',image:{type:'jpeg',quality:0.98},
    html2canvas:{scale:2,scrollX:0,scrollY:0,windowWidth:document.documentElement.clientWidth},
    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css']}}).from($('doc')).save().then(()=>{
-    pages.forEach(p=>{p.style.border='';p.style.margin=''});window.scrollTo(0,y);
+    pages.forEach(p=>{p.style.border='';p.style.margin=''});$('doc').classList.remove('pdf');window.scrollTo(0,y);
   });
 }
 </script>
