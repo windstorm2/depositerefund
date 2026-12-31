@@ -66,7 +66,7 @@ table.f td.top{vertical-align:top}
     <b>[도구 이용 관련 안내]</b><br>
     · 본 도구는 <b>주택금융공사 서부산지사가 고객 편의를 위해 제작</b>한 것으로, 내용의 정확성과 법률적 유효성을 담보하지 않습니다. <b>작성 내용의 확인, 제출 등 이용과 관련한 모든 책임은 이용자에게 있습니다.</b> 문의사항은 서부산지사로 전화하여 문의하시기 바랍니다.<br>
     · 사건 <b>2026회합1065 회생</b>, 채무자 <b>주식회사 퍼스트 삼융</b> (부산회생법원 공고 기준). 해당 항목은 고정되어 있습니다.<br>
-    · 모바일에서는 "PDF 신고서 저장"을 이용하세요. 저장된 PDF는 <b>PC나 편의점 등에서 출력</b>한 뒤 서명/날인하여 제출하시기 바랍니다. (파일이 새 탭에서 열리면 공유/저장 메뉴로 저장)<br>
+    · "PDF 신고서 저장"을 누르면 PC에서는 인쇄 창이 열리므로 대상을 "PDF로 저장"으로 선택하고, 모바일에서는 PDF 파일이 바로 만들어집니다. 저장된 PDF는 <b>PC나 편의점 등에서 출력</b>한 뒤 서명/날인하여 제출하시기 바랍니다. (파일이 새 탭에서 열리면 공유/저장 메뉴로 저장)<br>
     · 입력 정보는 이 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.
   </div>
   <div class="card">
@@ -119,8 +119,7 @@ table.f td.top{vertical-align:top}
       <div><label>비고(추가, 해당 시)</label><input id="memo"></div>
     </div>
     <div class="note" style="margin-top:8px">비고에는 "미반환 보증금 전액을 회생담보권으로 신고한다"는 문구와 "현재 임대차계약 유지 중" 문구가 자동으로 들어갑니다.</div>
-    <button onclick="makePDF()">PDF 신고서 저장</button>
-    <button class="sub" onclick="window.print()">인쇄 / 브라우저 PDF 저장</button>
+    <button onclick="savePDF()">PDF 신고서 저장</button>
     <div class="note" style="margin-top:8px"><b>별첨서류(자동 기재)</b>: 1. 신고내역서 2. 임대차계약서(사본) 3. 확정일자 부여현황 4. 주민등록초본 5. 주민등록등본 (각 1부)</div>
   </div>
 </div>
@@ -214,7 +213,7 @@ function render(){
     `${kd(v('c_date'))} 채무자(임대인)와 체결한 임대차계약에 따른 임대차보증금 반환채권 및 주택임대차보호법에 따른 우선변제권\n`+
     `  - 임대차 목적물: ${P()}\n  - 임대차 기간: ${term}\n`+
     `  - 대항요건 등: 전입신고 ${kd(v('mv_date'))||'-'} / 확정일자 ${kd(v('fx_date'))||'-'}`+(v('jr_date')?` / 전세권설정등기 ${kd(v('jr_date'))}`:'');
-  $('p_content').textContent=`임대차보증금 반환채권 원금 ${dep?dep.toLocaleString():''}원 (금 ${kor(dep)}원)`;
+  $('p_content').textContent=`임대차보증금 반환채권 원금 ${dep?dep.toLocaleString():''}원`;
   const pv=num(v('pval'));
   $('p_obj').textContent=P()?P()+' 및 그 대지권':'';
   $('p_val').textContent='미확정(추후 감정평가 결과에 따름)'+(pv?' / 목적물 가액: '+pv.toLocaleString()+'원':'')+(v('senior')?' / 선순위: '+v('senior'):'');
@@ -231,13 +230,26 @@ function fillSample(){
   for(const k in d)$(k).value=d[k];$('same').checked=false;render();
 }
 function clearAll(){ids.forEach(i=>{const e=$(i);e.value=e.tagName==='SELECT'?e.options[0].value:''});$('same').checked=true;render()}
-async function makePDF(){
+function validate(){
   if(!v('name')||!v('zip')||!v('addr')||!v('tel')||!v('deposit')||!P()){alert('필수 항목(*)을 입력하세요.');return}
   for(const [i,l] of [['date','신고일'],['c_date','계약일'],['c_start','계약 시작일'],['c_end','계약 종료일']]){if(!okd(v(i))){alert(l+'을(를) 숫자 8자리(예: 20270110)로 입력하세요.');return}}
   for(const [i,l] of [['mv_date','전입신고일'],['fx_date','확정일자'],['jr_date','전세권 설정등기일']]){if(v(i)&&!okd(v(i))){alert(l+'은(는) 숫자 8자리로 입력하세요.');return}}
+  return true}
+function stamp(){const n=new Date(),z=x=>String(x).padStart(2,'0');return ''+n.getFullYear()+z(n.getMonth()+1)+z(n.getDate())+'_'+z(n.getHours())+z(n.getMinutes())+z(n.getSeconds())}
+const isMobile=()=>/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+function savePDF(){
+  if(!validate())return;
+  render();
+  if(isMobile()){makePDF();return}
+  const t=document.title;document.title='회생담보권_신고서_2026회합1065_'+stamp();
+  const back=()=>{document.title=t;window.removeEventListener('afterprint',back)};
+  window.addEventListener('afterprint',back);
+  window.print();
+}
+async function makePDF(){
   render();
   try{await Promise.race([document.fonts.load('13px "Nanum Myeongjo"'),new Promise(r=>setTimeout(r,4000))]);await document.fonts.ready}catch(e){}
-  const n=new Date(),z=x=>String(x).padStart(2,'0'),ts=''+n.getFullYear()+z(n.getMonth()+1)+z(n.getDate())+'_'+z(n.getHours())+z(n.getMinutes())+z(n.getSeconds());
+  const ts=stamp();
   const wrap=document.createElement('div');
   wrap.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:hidden';
   const box=document.createElement('div');
