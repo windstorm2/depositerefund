@@ -38,7 +38,8 @@ table.f td.top{vertical-align:top}
 #doc{width:210mm;margin:0 auto;padding:10mm 12mm;box-sizing:border-box;background:#fff;box-shadow:0 0 0 1px #ccc}
 #doc.pdf{width:186mm;padding:0;box-shadow:none}
 @media screen{.page{border:1px dashed #ddd;margin:0 auto 10mm}.page:last-child{margin-bottom:0}}
-@media print{#doc{width:186mm;padding:0;box-shadow:none}.page{border:0;margin:0}}
+@page{size:A4;margin:0}
+@media print{#doc{width:210mm;padding:0;box-shadow:none;zoom:1!important}.page{border:0;margin:0;width:210mm;height:296mm;padding:18mm}}
 @media(max-width:700px){.g2,.g3{grid-template-columns:1fr!important}.wrap{padding:8px}}
 </style>
 </head>
@@ -236,17 +237,20 @@ async function makePDF(){
   for(const [i,l] of [['mv_date','전입신고일'],['fx_date','확정일자'],['jr_date','전세권 설정등기일']]){if(v(i)&&!okd(v(i))){alert(l+'은(는) 숫자 8자리로 입력하세요.');return}}
   render();
   try{await Promise.race([document.fonts.load('13px "Nanum Myeongjo"'),new Promise(r=>setTimeout(r,4000))]);await document.fonts.ready}catch(e){}
+  const n=new Date(),z=x=>String(x).padStart(2,'0'),ts=''+n.getFullYear()+z(n.getMonth()+1)+z(n.getDate())+'_'+z(n.getHours())+z(n.getMinutes())+z(n.getSeconds());
+  const wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:hidden';
   const box=document.createElement('div');
-  box.style.cssText='position:absolute;left:-10000px;top:0;width:186mm;background:#fff;zoom:1';
+  box.style.cssText='width:186mm;background:#fff';
   [...document.querySelectorAll('#doc .page')].forEach(p=>{const c=p.cloneNode(true);c.removeAttribute('id');c.style.border='0';c.style.margin='0';box.appendChild(c)});
   box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
-  document.body.appendChild(box);
+  wrap.appendChild(box);document.body.appendChild(wrap);
   const w=Math.round(box.getBoundingClientRect().width);
   try{
-    await html2pdf().set({margin:[10,12,10,12],filename:'회생담보권_신고서_2026회합1065.pdf',image:{type:'jpeg',quality:0.98},
+    await html2pdf().set({margin:[10,12,10,12],filename:'회생담보권_신고서_2026회합1065_'+ts+'.pdf',image:{type:'jpeg',quality:0.98},
       html2canvas:{scale:2,scrollX:0,scrollY:0,x:0,y:0,width:w,windowWidth:w,useCORS:true},
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css']}}).from(box).save();
-  }finally{box.remove()}
+  }finally{wrap.remove()}
 }
 if(sessionStorage.ok)show();
 </script>
