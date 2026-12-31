@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;margin:0;background:#f3f3f3;color:#222}
-.wrap{max-width:calc(210mm + 32px);margin:0 auto;padding:16px}
+.wrap{box-sizing:border-box;max-width:calc(210mm + 32px);margin:0 auto;padding:16px}
 .card{background:#fff;border:1px solid #ccc;border-radius:6px;padding:14px;margin-bottom:12px}
 h2{font-size:16px;margin:0 0 8px} label{display:block;font-size:13px;margin:6px 0 2px}
 input,textarea,select{width:100%;box-sizing:border-box;padding:6px;font:inherit;border:1px solid #aaa;border-radius:4px}
@@ -24,6 +24,9 @@ button.sub{background:#777}.note{font-size:12px;color:#555;line-height:1.6}.warn
 .p1 .ln{margin:2px 0;display:flex}
 .p1 .lb{display:inline-block;width:19mm;text-align:justify;text-align-last:justify;flex:none}
 .p1 .vl{margin-left:3mm}
+.p1 .cg{display:grid;grid-template-columns:19mm auto auto;justify-content:start;row-gap:4px;margin:2px 0}
+.p1 .cg .lb{display:flex;justify-content:space-between;width:19mm}
+.p1 .cg .vv{display:flex;justify-content:space-between;margin-left:3mm;gap:1em}
 .p1 .in{margin-left:56mm}
 .sel{display:flex;align-items:center;margin:6px 0}
 .sel .br{font-size:60px;font-weight:100;line-height:1;transform:scaleX(.6)}
@@ -127,8 +130,10 @@ table.f td.top{vertical-align:top}
 <div id="doc">
 <div class="page p1">
   <div style="display:flex;justify-content:center;align-items:center;font-size:17px;font-weight:bold;line-height:1.9;margin-top:6px"><span style="margin-right:8px">회생</span><div style="text-align:left"><div><span class="cb"></span>채 &nbsp;&nbsp;권</div><div><span class="cb">✓</span>담보권</div><div><span class="cb"></span>주주·지분권자</div></div><span style="margin-left:1em">신고서</span></div>
-  <div style="margin-top:80px" class="ln"><span class="lb">사건</span>:<span class="vl">2026회합1065 &emsp;&emsp; 회생</span></div>
-  <div class="ln"><span class="lb">채무자</span>:<span class="vl">주식회사 퍼스트 삼융</span></div>
+  <div class="cg" style="margin-top:80px">
+    <span class="lb"><span>사</span><span>건</span></span><span>:</span><span class="vv"><span>2026회합1065</span><span>회생</span></span>
+    <span class="lb"><span>채</span><span>무</span><span>자</span></span><span>:</span><span class="vv"><span>주식회사 퍼스트 삼융</span></span>
+  </div>
   <div class="r" style="margin:44px 0 18px" id="o_date"></div>
   <div class="sel">
     <div class="br">(</div>
