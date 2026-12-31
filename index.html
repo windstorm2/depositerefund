@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회생담보권 신고서 작성 안내</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;margin:0;background:#f3f3f3;color:#222}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #ccc;border-radius:6px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px} label{display:block;font-size:13px;margin:6px 0 2px}
+input,textarea,select{width:100%;box-sizing:border-box;padding:6px;font:inherit;border:1px solid #aaa;border-radius:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button{padding:8px 14px;margin:4px 4px 0 0;border:0;border-radius:4px;background:#2a4d8f;color:#fff;cursor:pointer;font:inherit}
+button.sub{background:#777}.note{font-size:12px;color:#555;line-height:1.6}.warn{background:#fff6e0;border-color:#e0b050}
+#lock{max-width:340px;margin:20vh auto;text-align:center}
+/* 출력 문서 */
+#doc{background:#fff}
+.page{width:186mm;height:272mm;padding:8mm 6mm;box-sizing:border-box;font-size:13px;line-height:1.7;background:#fff;color:#000;font-family:'Batang','Malgun Gothic',serif;page-break-after:always;overflow:hidden}
+.page:last-child{page-break-after:auto}
+.cb{display:inline-block;width:11px;height:11px;border:1.5px solid #000;box-sizing:border-box;vertical-align:baseline;margin-right:4px;position:relative;top:1px;line-height:8px;font-size:11px;text-align:center;font-weight:bold}
+.p1 .ln{margin:2px 0;display:flex}
+.p1 .lb{display:inline-block;width:19mm;text-align:justify;text-align-last:justify;flex:none}
+.p1 .vl{margin-left:3mm}
+.p1 .in{margin-left:56mm}
+.sel{display:flex;align-items:center;margin:6px 0}
+.sel .br{font-size:60px;font-weight:100;line-height:1;transform:scaleX(.6)}
+.sel .mid{text-align:center;line-height:2;width:38mm}
+.p2 h1{text-align:center;font-size:19px;letter-spacing:5px;margin:2px 0 10px}
+table.f{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.45}
+table.f td{border:1px solid #000;padding:3px 5px;vertical-align:middle;word-break:break-all;white-space:pre-wrap;height:24px}
+table.f td.l{text-align:center}
+table.f td.top{vertical-align:top}
+.r{text-align:right}.c{text-align:center}
+@media print{body{background:#fff}.noprint{display:none!important}.wrap{padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<div id="lock" class="card">
+  <h2>이용 확인</h2>
+  <input type="password" id="pw" placeholder="비밀번호" onkeydown="if(event.key==='Enter')unlock()">
+  <button onclick="unlock()">입장</button>
+  <div id="pwmsg" class="note" style="color:#c00"></div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+<div class="noprint">
+  <div class="card warn note">
+    <b>안내</b><br>
+    · 사건 <b>2026회합1065 회생</b>, 채무자 <b>주식회사 퍼스트 삼융</b> (부산회생법원 공고 기준). 해당 항목은 고정되어 있습니다.<br>
+    · <b>신고기간: 2027. 1. 5. ~ 2027. 1. 22.</b> 신고장소: 부산회생법원 파산개인회생과. 기간 내 신고가 없으면 실권될 수 있습니다.<br>
+    · 작성 후 PDF를 <b>출력 → 서명/날인 → 별첨서류 첨부 → 법원에 제출</b>하십시오.<br>
+    · <b>제출 방법</b>: ① 전자소송사이트를 통한 제출, ② (인터넷)우체국을 통한 내용증명 발송, ③ 법원 직접 제출 중 선택할 수 있습니다. <b>제출한 내용은 주택금융공사와 공유가 필요</b>합니다.<br>
+    · 본 도구는 <b>주택금융공사 서부산지사가 고객 편의를 위해 제작</b>한 것으로, 내용의 정확성과 법률적 유효성을 담보하지 않습니다. <b>작성 내용의 확인, 제출 등 이용과 관련한 모든 책임은 이용자에게 있습니다.</b> 문의사항은 서부산지사로 전화하여 문의하시기 바랍니다.<br>
+    · 입력 정보는 이 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.
+  </div>
+  <div class="card">
+    <button onclick="fillSample()">예시 채우기</button>
+    <button class="sub" onclick="clearAll()">입력 초기화</button>
+  </div>
+
+  <div class="card"><h2>1. 신고인 (임차인, 개인)</h2>
+    <div class="g2">
+      <div><label>성명*</label><input id="name"></div>
+      <div><label>신고일 (숫자 8자리)*</label><input id="date" class="d8" inputmode="numeric" maxlength="8" placeholder="20270110"></div>
+    </div>
+    <div class="g2" style="grid-template-columns:1fr 3fr"><div><label>우편번호*</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="12345"></div><div><label>주소*</label><input id="addr"></div></div>
+    <div class="g2">
+      <div><label>연락 가능한 전화번호*</label><input id="tel"></div>
+      <div><label>이메일</label><input id="email"></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>2. 신고 내역 (회생담보권) <span style="font-size:13px;font-weight:normal;color:#c00">― 첨부 증빙자료와 일치하게 작성</span></h2>
+    <div class="g2">
+      <div><label>임대차 계약일* (8자리)</label><input id="c_date" class="d8" inputmode="numeric" maxlength="8" placeholder="20250301"></div>
+      <div><label>전세보증금(원)*</label><input id="deposit" inputmode="numeric" oninput="fmt(this)"></div>
+    </div>
+    <div class="g2">
+      <div><label>계약 시작일* (8자리)</label><input id="c_start" class="d8" inputmode="numeric" maxlength="8" placeholder="20250301"></div>
+      <div><label>계약 종료일* (8자리)</label><input id="c_end" class="d8" inputmode="numeric" maxlength="8" placeholder="20270228"></div>
+    </div>
+    <label>임차 목적물 소재지* (담보권의 목적)</label>
+    <label style="display:flex;align-items:center;gap:6px;margin:2px 0"><input type="checkbox" id="same" checked style="width:auto">신고인 주소와 동일</label>
+    <input id="prop" placeholder="동일하지 않은 경우 직접 입력 (예: ○○시 ○○구 ○○로 12, ○○빌 301호)">
+    <div class="g3">
+      <div><label>전입신고일 (8자리)</label><input id="mv_date" class="d8" inputmode="numeric" maxlength="8"></div>
+      <div><label>확정일자 (8자리)</label><input id="fx_date" class="d8" inputmode="numeric" maxlength="8"></div>
+      <div><label>전세권 설정등기일 (해당 시, 8자리)</label><input id="jr_date" class="d8" inputmode="numeric" maxlength="8"></div>
+    </div>
+    <div class="note" style="margin-top:8px">아래 항목은 <b>해당사항이 있는 경우에만</b> 작성하고, 없으면 비워 두십시오.</div>
+    <div class="g2">
+      <div><label>목적물 가액(원)</label><input id="pval" inputmode="numeric" oninput="fmt(this)"></div>
+      <div><label>선순위 채권 등</label><input id="senior" placeholder="예: 근저당 ○○은행 ○억원"></div>
+    </div>
+    <div class="g2">
+      <div><label>집행권원·종국판결</label><input id="title" placeholder="해당 시에만 기재"></div>
+      <div><label>소송 계속 여부</label><input id="suit" placeholder="해당 시에만 기재"></div>
+    </div>
+    <div class="g2">
+      <div><label>전세지킴보증 상태</label>
+        <select id="g_st"><option>보증 이용 중(보증금 미반환)</option><option>보증이행(대위변제) 완료</option><option>해당 없음</option></select></div>
+      <div><label>비고(추가, 해당 시)</label><input id="memo"></div>
+    </div>
+    <div class="note" style="margin-top:8px">비고에는 "미반환 보증금 전액을 회생담보권으로 신고한다"는 문구와 "현재 임대차계약 유지 중" 문구가 자동으로 들어갑니다.</div>
+    <button onclick="makePDF()">PDF 신고서 저장</button>
+    <button class="sub" onclick="window.print()">인쇄 / 브라우저 PDF 저장</button>
+    <div class="note" style="margin-top:8px"><b>별첨서류(자동 기재)</b>: 1. 신고내역서 2. 임대차계약서 3. 확정일자 부여현황 4. 주민등록초본 5. 주민등록등본 (각 1부)</div>
+  </div>
+</div>
+
+<div id="doc">
+<div class="page p1">
+  <div style="display:flex;justify-content:center;align-items:center;font-size:17px;font-weight:bold;line-height:1.9;margin-top:6px"><span style="margin-right:8px">회생</span><div style="text-align:left"><div><span class="cb"></span>채 &nbsp;&nbsp;권</div><div><span class="cb">✓</span>담보권</div><div><span class="cb"></span>주주·지분권자</div></div><span style="margin-left:1em">신고서</span></div>
+  <div style="margin-top:80px" class="ln"><span class="lb">사건</span>:<span class="vl">2026회합1065 &emsp;&emsp; 회생</span></div>
+  <div class="ln"><span class="lb">채무자</span>:<span class="vl">주식회사 퍼스트 삼융</span></div>
+  <div class="r" style="margin:44px 0 18px" id="o_date"></div>
+  <div class="sel">
+    <div class="br">(</div>
+    <div class="mid">회생 채권자<br><b style="text-decoration:underline">회생 담보권자</b><br>주주·지분권자</div>
+    <div class="br">)</div>
+    <div style="flex:1;margin-left:6px">의 성명: <span id="o_name"></span><span style="float:right">(서명 또는 날인)</span></div>
+  </div>
+  <div class="in">주소: <span id="o_addr"></span></div>
+  <div class="in">연락 가능한 전화번호: <span id="o_tel"></span></div>
+  <div class="in">이메일 주소: <span id="o_email"></span></div>
+  <div style="margin-top:60px;display:flex"><span style="width:11.5mm">별첨:</span><div id="o_b" style="flex:1"></div></div>
+  <div class="r" style="margin-top:44px;font-size:15px"><b>부산회생법원</b> 귀중</div>
+  <table class="f" style="width:62%;margin:34px 0 0 auto"><tr><td class="l" style="width:36%;height:44px">접수번호</td><td></td></tr></table>
+</div>
+
+<div class="page p2">
+  <h1>회 생 담 보 권 &nbsp;신 고 내 역 서</h1>
+  <table class="f">
+    <colgroup><col style="width:15%"><col style="width:12%"><col style="width:27%"><col style="width:16%"><col style="width:30%"></colgroup>
+    <tr><td class="l">사건</td><td colspan="2" class="c">2026회합1065 회생</td><td class="l">채무자</td><td>주식회사 퍼스트 삼융</td></tr>
+    <tr><td class="l" rowspan="3">회생<br>담보권자</td><td class="l">성명·명칭</td><td colspan="3" id="p_name"></td></tr>
+    <tr><td class="l">주소</td><td colspan="3" id="p_addr"></td></tr>
+    <tr><td class="l">전화번호</td><td id="p_tel"></td><td class="l">이메일 주소</td><td id="p_email"></td></tr>
+    <tr><td class="l" colspan="2">목록 번호</td><td class="c">담보권</td><td class="l">신고 번호</td><td class="c">담보권 (&emsp;&emsp;) - 1</td></tr>
+    <tr><td class="l" style="height:112px">회생담보권의<br>내용·원인</td><td colspan="4" class="top">(원인) <span id="p_cause"></span>
+(내용) <span id="p_content"></span></td></tr>
+    <tr><td class="l" rowspan="2">회생담보권의<br>목적·가액</td><td class="l">목적</td><td colspan="3" id="p_obj"></td></tr>
+    <tr><td class="l">가액</td><td colspan="3" id="p_val"></td></tr>
+    <tr><td class="l">회생담보권<br>인정액</td><td colspan="4" id="p_rec"></td></tr>
+    <tr><td class="l">의결권 액</td><td colspan="4" id="p_vote"></td></tr>
+    <tr><td class="l" colspan="2">목록 번호</td><td class="c">담보권</td><td class="l">신고 번호</td><td class="c">담보권 (&emsp;&emsp;) - 2</td></tr>
+    <tr><td class="l" style="height:100px">회생담보권의<br>내용·원인</td><td colspan="4" class="top">(원인)
+(내용)</td></tr>
+    <tr><td class="l" rowspan="2">회생담보권의<br>목적·가액</td><td class="l">목적</td><td colspan="3"></td></tr>
+    <tr><td class="l">가액</td><td colspan="3"></td></tr>
+    <tr><td class="l">회생담보권<br>인정액</td><td colspan="4"></td></tr>
+    <tr><td class="l">의결권 액</td><td colspan="4"></td></tr>
+    <tr><td class="l" rowspan="2">회생채무자 이외의<br>채무자(담보권 번)</td><td class="l">성명</td><td></td><td class="l">주소</td><td></td></tr>
+    <tr><td class="l">전화번호</td><td></td><td class="l">이메일 주소</td><td></td></tr>
+    <tr><td class="l">집행권원·<br>종국판결 유무</td><td colspan="4" id="p_title"></td></tr>
+    <tr><td class="l">소송 계속 여부</td><td colspan="4" id="p_suit"></td></tr>
+    <tr><td class="l" style="height:80px">비 고</td><td colspan="4" class="top" id="p_memo"></td></tr>
+  </table>
+  <p style="font-size:11px;margin:8px 0 0">※ 신고번호란 중 ( ) 부분은 접수 순서에 따라 법원이 기재하는 부분이므로 기재하지 마십시오.</p>
+</div>
+</div>
+</div>
+
+<script>
+const HASH="2161a35e4ce147dd7bbaaecd38c6d5b7b655de21116a9777b8f5ae4098e3ba39"; // 비밀번호: first2026!
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function unlock(){
+  if(await sha(document.getElementById('pw').value)===HASH){
+    sessionStorage.ok=1;show();
+  }else document.getElementById('pwmsg').textContent='비밀번호가 올바르지 않습니다.';
+}
+function show(){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render()}
+if(sessionStorage.ok)show();
+const $=id=>document.getElementById(id);
+const ids=['name','date','zip','addr','tel','email','c_date','c_start','c_end','deposit','prop','mv_date','fx_date','jr_date','pval','senior','title','suit','g_st','memo'];
+function fmt(e){const v=e.value.replace(/[^0-9]/g,'');e.value=v?Number(v).toLocaleString():'';}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('d8'))e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,8)});
+function kd(s){if(!s||!/^\d{8}$/.test(s))return '';const y=s.slice(0,4),m=+s.slice(4,6),d=+s.slice(6,8);return `${y}. ${m}. ${d}.`}
+function okd(s){if(!/^\d{8}$/.test(s))return false;const y=+s.slice(0,4),m=+s.slice(4,6),d=+s.slice(6,8),t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d}
+function num(s){return s?Number(s.replace(/,/g,'')):0}
+function kor(n){if(!n)return '';const u=['','만','억','조'];let r='',i=0;while(n>0){const p=n%10000;if(p)r=p.toLocaleString()+u[i]+(r?' '+r:'');n=Math.floor(n/10000);i++}return r}
+function v(id){return $(id).value.trim()}
+function P(){return $('same').checked?v('addr'):v('prop')}
+function A(){return (v('zip')?'('+v('zip')+') ':'')+v('addr')}
+const ATT=['신고내역서','임대차계약서','확정일자 부여현황','주민등록초본','주민등록등본'];
+function render(){
+  $('o_date').innerHTML=(kd(v('date'))||'20 &nbsp;&nbsp;. &nbsp;&nbsp;. &nbsp;&nbsp;.')+' &nbsp;신고';
+  $('o_name').textContent=v('name');$('o_addr').textContent=A();
+  $('o_tel').textContent=v('tel');$('o_email').textContent=v('email');
+  $('prop').disabled=$('same').checked;$('prop').style.background=$('same').checked?'#eee':'';
+  $('o_b').innerHTML=ATT.map((t,i)=>'<div style="display:flex"><span>'+(i+1)+'. '+t+'</span><span style="margin-left:auto;margin-right:4mm;width:36mm;text-align:left">1부.'+(i==ATT.length-1?' &nbsp;끝.':'')+'</span></div>').join('');
+  $('p_name').textContent=v('name');$('p_tel').textContent=v('tel');$('p_email').textContent=v('email');$('p_addr').textContent=A();
+  const dep=num(v('deposit'));
+  const term=(kd(v('c_start'))||'')+' ~ '+(kd(v('c_end'))||'');
+  $('p_cause').textContent=
+    `${kd(v('c_date'))} 채무자(임대인)와 체결한 임대차계약에 따른 임대차보증금 반환채권 및 주택임대차보호법에 따른 우선변제권\n`+
+    `  - 임대차 목적물: ${P()}\n  - 임대차 기간: ${term}\n`+
+    `  - 대항요건 등: 전입신고 ${kd(v('mv_date'))||'-'} / 확정일자 ${kd(v('fx_date'))||'-'}`+(v('jr_date')?` / 전세권설정등기 ${kd(v('jr_date'))}`:'');
+  $('p_content').textContent=`임대차보증금 반환채권 원금 ${dep?dep.toLocaleString():''}원 (금 ${kor(dep)}원)`;
+  const pv=num(v('pval'));
+  $('p_obj').textContent=P()?P()+' 및 그 대지권':'';
+  $('p_val').textContent='미확정(추후 감정평가 결과에 따름)'+(pv?' / 목적물 가액: '+pv.toLocaleString()+'원':'')+(v('senior')?' / 선순위: '+v('senior'):'');
+  const amt='금 '+(dep?dep.toLocaleString():'XXXX')+'원(임차보증금)';
+  $('p_rec').textContent=amt;$('p_vote').textContent=amt;
+  $('p_title').textContent=v('title');$('p_suit').textContent=v('suit');
+  $('p_memo').textContent=`미반환 보증금 ${dep?dep.toLocaleString():'XXXX'}원 전액을 회생담보권으로 신고함.\n`+`현재 임대차계약 유지 중임.\n`+`한국주택금융공사 전세지킴보증 이용 임차인 (${$('g_st').value})`+(v('memo')?`\n${v('memo')}`:'');
+}
+document.addEventListener('input',render);document.addEventListener('change',render);
+function fillSample(){
+  const d={name:'홍길동',date:'20270110',zip:'12345',addr:'부산광역시 해운대구 ○○로 123, 101동 1001호',tel:'010-1234-5678',email:'hong@example.com',
+  c_date:'20250301',c_start:'20250301',c_end:'20270228',deposit:'250,000,000',prop:'부산광역시 해운대구 ○○로 45, ○○빌 301호',
+  mv_date:'20250305',fx_date:'20250305',jr_date:'',pval:'',senior:'',title:'',suit:'',memo:''};
+  for(const k in d)$(k).value=d[k];$('same').checked=false;render();
+}
+function clearAll(){ids.forEach(i=>{const e=$(i);e.value=e.tagName==='SELECT'?e.options[0].value:''});$('same').checked=true;render()}
+function makePDF(){
+  if(!v('name')||!v('zip')||!v('addr')||!v('tel')||!v('deposit')||!P()){alert('필수 항목(*)을 입력하세요.');return}
+  for(const [i,l] of [['date','신고일'],['c_date','계약일'],['c_start','계약 시작일'],['c_end','계약 종료일']]){if(!okd(v(i))){alert(l+'을(를) 숫자 8자리(예: 20270110)로 입력하세요.');return}}
+  for(const [i,l] of [['mv_date','전입신고일'],['fx_date','확정일자'],['jr_date','전세권 설정등기일']]){if(v(i)&&!okd(v(i))){alert(l+'은(는) 숫자 8자리로 입력하세요.');return}}
+  render();
+  html2pdf().set({margin:[10,12,10,12],filename:'회생담보권_신고서_2026회합1065.pdf',image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css']}}).from($('doc')).save();
+}
+</script>
+</body>
+</html>
