@@ -185,7 +185,6 @@ async function unlock(){
   }else document.getElementById('pwmsg').textContent='비밀번호가 올바르지 않습니다.';
 }
 function show(){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render();fit()}
-if(sessionStorage.ok)show();
 const $=id=>document.getElementById(id);
 function fit(){const d=$('doc');if(!d)return;d.style.zoom='';const w=document.documentElement.clientWidth-16,full=794;if(w<full)d.style.zoom=(w/full).toFixed(3)}
 window.addEventListener('resize',fit);
@@ -244,6 +243,7 @@ function makePDF(){
     pages.forEach(p=>{p.style.border='';p.style.margin=''});$('doc').classList.remove('pdf');window.scrollTo(0,y);fit();
   });
 }
+if(sessionStorage.ok)show();
 </script>
 </body>
 </html>
